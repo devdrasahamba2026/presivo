@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>PRESIVO Admin • Konsol Pengelola</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <img src="https://drive.google.com/thumbnail?id=1cZ8rY5B5Mdh_XPT4ymBtOesPXXu15ZiW&sz=w256" alt="Logo PRESIVO" class="w-10 h-10 rounded-2xl object-cover border border-amber-400/30 bg-slate-900">
+  <style>
+    * { font-family: 'Plus Jakarta Sans', sans-serif; box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100dvh; overflow: hidden; background: #05070C; color: #F8FAFC; }
+    .admin-shell { width: 100%; max-width: 540px; height: 100dvh; margin: 0 auto; display: flex; flex-direction: column; position: relative; overflow: hidden; background: radial-gradient(circle at 85% 0%, rgba(212,175,55,0.14), transparent 45%), #070B12; }
+    .admin-scroll { flex: 1; overflow-y: auto; padding: 18px 18px 88px; }
+    .admin-scroll::-webkit-scrollbar { display: none; }
+    .luxury-card { background: rgba(15, 23, 42, 0.82); border: 1px solid rgba(255, 255, 255, 0.09); backdrop-filter: blur(14px); }
+  </style>
+</head>
+<body>
+  <div class="admin-shell">
+    <div id="loginScreen" class="absolute inset-0 z-50 bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-5">
+      <div class="w-full max-w-sm luxury-card rounded-3xl p-6 space-y-4">
+        <div class="flex items-center gap-3">
+          <img src="https://drive.google.com/thumbnail?id=1cZ8rY5B5Mdh_XPT4ymBtOesPXXu15ZiW&sz=w256" alt="Logo PRESIVO" class="w-10 h-10 rounded-2xl object-cover border border-amber-400/30 bg-slate-900">
+          <div>
+            <h1 class="text-base font-extrabold text-white">Konsol Admin</h1>
+            <p class="text-[11px] text-slate-400">MTs Muhammadiyah Batang</p>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1.5">Password Admin</label>
+          <input type="password" id="loginPassword" value="PRESIVO2026" onkeydown="if(event.key==='Enter') masukAdmin()" placeholder="Masukkan password" class="w-full px-4 py-3 rounded-2xl bg-slate-950 border border-white/10 text-sm font-bold text-white focus:outline-none focus:border-amber-400">
+          <p id="loginError" class="text-[11px] font-bold text-rose-400 mt-1.5 hidden"></p>
+        </div>
+        <button id="btnLoginAdmin" onclick="masukAdmin()" class="w-full py-3.5 rounded-2xl bg-amber-400 text-slate-950 text-xs font-extrabold">Masuk</button>
+      </div>
+    </div>
+
+    <header class="px-5 pt-5 pb-4 shrink-0 space-y-3">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-400/15 text-amber-300 border border-amber-400/25">Admin Only</span>
+          <h1 class="text-lg font-extrabold text-white mt-1">Kelola Rekap &amp; Aturan</h1>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="adminSheetBadge" class="px-3 py-1 rounded-xl bg-white/5 border border-white/10 text-xs font-bold text-amber-200">--</span>
+          <button onclick="kunciAdmin()" class="px-2.5 py-1 rounded-xl bg-rose-500/20 border border-rose-400/30 text-rose-200 text-[11px] font-extrabold">Kunci</button>
+        </div>
+      </div>
+      <div class="grid grid-cols-3 gap-1.5 bg-white/5 p-1 rounded-2xl border border-white/10">
+        <button onclick="switchTab('rekap')" id="tab-rekap" class="py-2 rounded-xl text-xs font-extrabold bg-amber-400 text-slate-950">Rekap</button>
+        <button onclick="switchTab('koreksi')" id="tab-koreksi" class="py-2 rounded-xl text-xs font-bold text-slate-300">Koreksi</button>
+        <button onclick="switchTab('info')" id="tab-info" class="py-2 rounded-xl text-xs font-bold text-slate-300">Aturan</button>
+      </div>
+    </header>
+
+    <main class="admin-scroll space-y-3.5">
+      <section id="panel-rekap" class="luxury-card rounded-3xl p-4 space-y-3">
+        <div class="flex flex-wrap gap-2 justify-between items-center">
+          <select id="selectBulanRekap" onchange="muatData(this.value)" class="px-3 py-2 rounded-xl bg-slate-950 border border-white/10 text-xs font-extrabold text-amber-200"></select>
+          <div class="flex gap-1.5">
+            <button onclick="exportCSV()" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-300 border border-emerald-400/30 text-[11px] font-extrabold">CSV</button>
+            <button onclick="jalankanCek22()" class="px-3 py-1.5 rounded-xl bg-amber-400/15 text-amber-300 border border-amber-400/30 text-[11px] font-extrabold">Cek 22:00</button>
+          </div>
+        </div>
+        <input type="text" id="cariRekap" onkeyup="filterRekap()" placeholder="Cari nama / ID..." class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-950 border border-white/10 text-xs font-bold text-white">
+        <div id="listRekap" class="space-y-2"><p class="text-xs text-slate-400 text-center py-6">Memuat...</p></div>
+      </section>
+
+      <section id="panel-koreksi" class="luxury-card rounded-3xl p-4 space-y-3 hidden">
+        <h2 class="text-sm font-extrabold text-white">Input / Koreksi Absensi</h2>
+        <select id="korPegawai" class="w-full px-3.5 py-3 rounded-2xl bg-slate-950 border border-white/10 text-xs font-bold text-white"></select>
+        <div class="grid grid-cols-2 gap-2.5">
+          <input type="date" id="korTanggal" class="w-full px-3 py-2.5 rounded-2xl bg-slate-950 border border-white/10 text-xs font-bold text-white">
+          <select id="korPoin" class="w-full px-3 py-2.5 rounded-2xl bg-slate-950 border border-white/10 text-xs font-bold text-white">
+            <option value="1">1 (Sesuai Semua)</option>
+            <option value="0.5">0.5 (Sebagian)</option>
+            <option value="0">0 (Tidak Sesuai)</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <select id="korMasuk" class="w-full px-3 py-2.5 rounded-2xl bg-slate-950 border border-white/10 text-xs font-bold text-white">
+            <option value="Tepat Waktu">Masuk: Tepat Waktu</option>
+            <option value="Terlambat">Masuk: Terlambat</option>
+          </select>
+          <select id="korPulang" class="w-full px-3 py-2.5 rounded-2xl bg-slate-950 border border-white/10 text-xs font-bold text-white">
+            <option value="Sesuai">Pulang: Sesuai</option>
+            <option value="Tidak Sesuai (Pulang Cepat)">Pulang: Cepat</option>
+            <option value="Lupa Absen Pulang (22:00)">Lupa Pulang</option>
+          </select>
+        </div>
+        <input type="text" id="korKet" placeholder="Catatan admin..." class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-950 border border-white/10 text-xs font-semibold text-white">
+        <button onclick="simpanKoreksi()" class="w-full py-3.5 rounded-2xl bg-amber-400 text-slate-950 text-xs font-extrabold">Simpan Koreksi</button>
+      </section>
+
+      <section id="panel-info" class="luxury-card rounded-3xl p-4 space-y-3 hidden">
+        <h2 class="text-sm font-extrabold text-white">Jam Kerja, WA &amp; Ucapan</h2>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div><label class="text-[11px] text-slate-400">Radius GPS (m)</label><input id="cfgRadius" type="number" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/10 text-xs font-bold text-white"></div>
+          <div><label class="text-[11px] text-slate-400">Nomor WA</label><input id="cfgWA" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/10 text-xs font-bold text-white"></div>
+        </div>
+        <p class="text-[11px] font-bold text-amber-300">Jam Masuk Guru &amp; Tendik</p>
+        <div class="grid grid-cols-3 gap-2">
+          <input id="cfgMasukSenKam" class="px-2.5 py-2 rounded-xl bg-slate-950 border border-white/10 text-xs font-bold text-white">
+          <input id="cfgMasukJum" class="px-2.5 py-2 rounded-xl bg-slate-950 border border-white/10 text-xs font-bold text-white">
+          <input id="cfgMasukSab" class="px-2.5 py-2 rounded-xl bg-slate-950 border border-white/10 text-xs font-bold text-white">
+        </div>
+        <p class="text-[11px] font-bold text-amber-300">Jam Pulang Guru &amp; Tendik</p>
+        <div class="grid grid-cols-3 gap-2">
+          <input id="cfgSenKam" class="px-2.5 py-2 rounded-xl bg-slate-950 border border-white/10 text-xs font-bold text-white">
+          <input id="cfgJum" class="px-2.5 py-2 rounded-xl bg-slate-950 border border-white/10 text-xs font-bold text-white">
+          <input id="cfgSab" class="px-2.5 py-2 rounded-xl bg-slate-950 border border-white/10 text-xs font-bold text-white">
+        </div>
+        <p class="text-[11px] font-bold text-amber-300">Rentang Satpam (Masuk &amp; Pulang)</p>
+        <div class="grid grid-cols-2 gap-2.5">
+          <input id="cfgSatIn1" class="px-3 py-2 rounded-xl bg-slate-950 border border-white/10 text-xs font-bold text-white">
+          <input id="cfgSatIn2" class="px-3 py-2 rounded-xl bg-slate-950 border border-white/10 text-xs font-bold text-white">
+          <input id="cfgSatOut1" class="px-3 py-2 rounded-xl bg-slate-950 border border-white/10 text-xs font-bold text-white">
+          <input id="cfgSatOut2" class="px-3 py-2 rounded-xl bg-slate-950 border border-white/10 text-xs font-bold text-white">
+        </div>
+        <div><label class="text-[11px] text-slate-400">Password Admin Baru</label><input id="cfgAdminPass" type="password" placeholder="Kosongkan jika tidak diubah" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/10 text-xs font-bold text-white"></div>
+        <div><label class="text-[11px] text-slate-400">Teks Bantuan</label><textarea id="cfgBantuan" rows="3" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/10 text-xs text-white"></textarea></div>
+        <div class="space-y-2 pt-1 border-t border-white/10">
+          <p class="text-[11px] font-bold text-amber-300">Pesan Ucapan ({nama}, {jam})</p>
+          <input id="cfgPesanMasukTepat" placeholder="Masuk tepat waktu" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/10 text-xs text-white">
+          <input id="cfgPesanMasukTelat" placeholder="Masuk terlambat" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/10 text-xs text-white">
+          <input id="cfgPesanPulangSesuai" placeholder="Pulang sesuai" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/10 text-xs text-white">
+          <input id="cfgPesanPulangCepat" placeholder="Pulang cepat" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/10 text-xs text-white">
+          <input id="cfgPesanSudahAbsenMasuk" placeholder="Sudah absen masuk" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/10 text-xs text-white">
+          <input id="cfgPesanSudahAbsenPulang" placeholder="Sudah absen pulang" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/10 text-xs text-white">
+        </div>
+        <button onclick="simpanPengaturan()" class="w-full py-3.5 rounded-2xl bg-emerald-500 text-slate-950 text-xs font-extrabold">Simpan Perubahan</button>
+      </section>
+    </main>
+
+    <div id="adminToast" class="fixed top-4 left-1/2 -translate-x-1/2 w-[90%] max-w-[420px] z-50 hidden">
+      <div class="rounded-2xl p-3.5 bg-slate-900 border border-amber-400/40 text-white text-xs font-bold shadow-2xl text-center" id="adminToastText"></div>
+    </div>
+  </div>
+
+  <script>
+    const GAS_API_URL = "AKfycbzeLwpVlgaMmFw7amH8Kimb8wlZoC0FjadipFXV9GH3XrYGxE_jRsC_WIalWUITlmWKLg";
+    let allRekap = [], currentSheetName = "";
+
+    function getAdminPass() { return sessionStorage.getItem("presivo_admin_pass") || ""; }
+
+    async function callAPI(action, payload = {}) {
+      const res = await fetch(GAS_API_URL, {
+        method: "POST",
+        redirect: "follow",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action, payload, adminPassword: getAdminPass() })
+      });
+      const text = await res.text();
+      try { return JSON.parse(text); } catch (_) { return { success: false, message: "Respons API bukan JSON." }; }
+    }
+
+    async function masukAdmin() {
+      const pass = document.getElementById("loginPassword").value.trim();
+      const errEl = document.getElementById("loginError");
+      const btn = document.getElementById("btnLoginAdmin");
+      if (!pass) { errEl.textContent = "Masukkan password."; errEl.classList.remove("hidden"); return; }
+      btn.disabled = true; btn.textContent = "Memeriksa...";
+      sessionStorage.setItem("presivo_admin_pass", pass);
+
+      try {
+        const data = await callAPI("getAdminDashboardData", {});
+        btn.disabled = false; btn.textContent = "Masuk";
+        if (data.unauthorized) {
+          sessionStorage.removeItem("presivo_admin_pass");
+          errEl.textContent = data.message || "Password admin salah.";
+          errEl.classList.remove("hidden");
+          return;
+        }
+        if (data.success === false && !data.rekapAll) {
+          errEl.textContent = data.message || "Gagal terhubung ke Apps Script.";
+          errEl.classList.remove("hidden");
+          return;
+        }
+        errEl.classList.add("hidden");
+        document.getElementById("loginScreen").classList.add("hidden");
+        applyAdminData(data);
+      } catch (err) {
+        btn.disabled = false; btn.textContent = "Masuk";
+        errEl.textContent = "Koneksi gagal. Periksa GAS_API_URL dan Deploy Web App.";
+        errEl.classList.remove("hidden");
+      }
+    }
+
+    function kunciAdmin() {
+      sessionStorage.removeItem("presivo_admin_pass");
+      document.getElementById("loginPassword").value = "PRESIVO2026";
+      document.getElementById("loginScreen").classList.remove("hidden");
+    }
+
+    function switchTab(t) {
+      ['rekap','koreksi','info'].forEach(x => {
+        document.getElementById(`panel-${x}`).classList.toggle('hidden', x !== t);
+        document.getElementById(`tab-${x}`).className = x === t ? "py-2 rounded-xl text-xs font-extrabold bg-amber-400 text-slate-950" : "py-2 rounded-xl text-xs font-bold text-slate-300";
+      });
+    }
+
+    function renderRekap(list) {
+      document.getElementById('listRekap').innerHTML = list.map(i => `
+        <div class="p-3 rounded-2xl bg-slate-950/70 border border-white/10 flex justify-between items-center">
+          <div><p class="text-xs font-extrabold text-white">${i.nama}</p><p class="text-[10px] text-slate-400">${i.id} • ${i.shift} • Sesuai: <b class="text-emerald-300">${i.tepatWaktu}</b> • Sebagian: <b class="text-amber-300">${i.tidakSesuai}</b> • Poin: <b class="text-white">${i.totalPoin}</b></p></div>
+          <span class="px-2.5 py-1 rounded-xl bg-amber-400/15 text-amber-300 text-[11px] font-extrabold">${i.totalHari ? Math.round((i.totalPoin/i.totalHari)*100) : 0}%</span>
+        </div>`).join('');
+    }
+
+    function filterRekap() { const q = document.getElementById('cariRekap').value.toLowerCase(); renderRekap(allRekap.filter(d => d.nama.toLowerCase().includes(q) || d.id.toLowerCase().includes(q))); }
+
+    function exportCSV() {
+      if (!allRekap.length) return toast("Tidak ada data.");
+      const header = ["ID Pegawai","Nama Pegawai","Shift","Sesuai (1)","Sebagian/Kurang","Total Hari","Total Poin"];
+      const rows = allRekap.map(r => [r.id, `"${r.nama}"`, r.shift, r.tepatWaktu, r.tidakSesuai, r.totalHari, r.totalPoin].join(","));
+      const blob = new Blob([header.join(",") + "\n" + rows.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = `Rekap_${currentSheetName || "Bulanan"}.csv`; a.click(); URL.revokeObjectURL(url);
+    }
+
+    async function jalankanCek22() { const res = await callAPI("jalankanCekLupaPulang"); if (res.unauthorized) return kunciAdmin(); toast(res.message); muatData(currentSheetName); }
+
+    async function simpanKoreksi() {
+      const sel = document.getElementById('korPegawai'), opt = sel.options[sel.selectedIndex];
+      const res = await callAPI("adminSimpanKoreksiAbsen", { idPegawai: sel.value, namaPegawai: opt.dataset.nama, shift: opt.dataset.shift, tanggal: document.getElementById('korTanggal').value, poin: document.getElementById('korPoin').value, statusMasuk: document.getElementById('korMasuk').value, statusPulang: document.getElementById('korPulang').value, keterangan: document.getElementById('korKet').value || "Koreksi Admin" });
+      if (res.unauthorized) return kunciAdmin(); toast(res.message); muatData(currentSheetName);
+    }
+
+    async function simpanPengaturan() {
+      const newPass = document.getElementById('cfgAdminPass').value.trim();
+      const masukSenKam = document.getElementById('cfgMasukSenKam').value;
+      const payload = {
+        jamMasukBatas: masukSenKam, jamMasukSeninKamis: masukSenKam,
+        jamMasukJumat: document.getElementById('cfgMasukJum').value, jamMasukSabtu: document.getElementById('cfgMasukSab').value,
+        radiusMeter: document.getElementById('cfgRadius').value, noWhatsApp: document.getElementById('cfgWA').value,
+        jamPulangSeninKamis: document.getElementById('cfgSenKam').value, jamPulangJumat: document.getElementById('cfgJum').value, jamPulangSabtu: document.getElementById('cfgSab').value,
+        satpamMasukMulai: document.getElementById('cfgSatIn1').value, satpamMasukBatas: document.getElementById('cfgSatIn2').value,
+        satpamPulangMulai: document.getElementById('cfgSatOut1').value, satpamPulangBatas: document.getElementById('cfgSatOut2').value,
+        teksBantuan: document.getElementById('cfgBantuan').value,
+        pesanMasukTepat: document.getElementById('cfgPesanMasukTepat').value, pesanMasukTelat: document.getElementById('cfgPesanMasukTelat').value,
+        pesanPulangSesuai: document.getElementById('cfgPesanPulangSesuai').value, pesanPulangCepat: document.getElementById('cfgPesanPulangCepat').value,
+        pesanSudahAbsenMasuk: document.getElementById('cfgPesanSudahAbsenMasuk').value, pesanSudahAbsenPulang: document.getElementById('cfgPesanSudahAbsenPulang').value
+      };
+      if (newPass) payload.adminPassword = newPass;
+      const res = await callAPI("updatePengaturanAdmin", payload);
+      if (res.unauthorized) return kunciAdmin();
+      if (newPass) { sessionStorage.setItem("presivo_admin_pass", newPass); document.getElementById('cfgAdminPass').value = ""; }
+      toast(res.message);
+    }
+
+    function applyAdminData(data) {
+      currentSheetName = data.sheetName || "";
+      document.getElementById('adminSheetBadge').textContent = currentSheetName;
+      const selBulan = document.getElementById('selectBulanRekap');
+      selBulan.innerHTML = (data.sheets || [currentSheetName]).map(s => `<option value="${s}" ${s === currentSheetName ? "selected" : ""}>${s}</option>`).join('');
+      allRekap = data.rekapAll || [];
+      renderRekap(allRekap);
+      document.getElementById('korPegawai').innerHTML = allRekap.map(p => `<option value="${p.id}" data-nama="${p.nama}" data-shift="${p.shift}">${p.id} — ${p.nama}</option>`).join('');
+      const c = data.config || {};
+      document.getElementById('cfgRadius').value = c.radiusMeter || 150; document.getElementById('cfgWA').value = c.noWhatsApp || "6285882416089";
+      document.getElementById('cfgMasukSenKam').value = c.jamMasukSeninKamis || c.jamMasukBatas || "06:40";
+      document.getElementById('cfgMasukJum').value = c.jamMasukJumat || c.jamMasukBatas || "06:40";
+      document.getElementById('cfgMasukSab').value = c.jamMasukSabtu || c.jamMasukBatas || "06:40";
+      document.getElementById('cfgSenKam').value = c.jamPulangSeninKamis || "16:00"; document.getElementById('cfgJum').value = c.jamPulangJumat || "11:30"; document.getElementById('cfgSab').value = c.jamPulangSabtu || "15:00";
+      document.getElementById('cfgSatIn1').value = c.satpamMasukMulai || "18:00"; document.getElementById('cfgSatIn2').value = c.satpamMasukBatas || "20:00";
+      document.getElementById('cfgSatOut1').value = c.satpamPulangMulai || "06:00"; document.getElementById('cfgSatOut2').value = c.satpamPulangBatas || "08:00";
+      document.getElementById('cfgBantuan').value = c.teksBantuan || "";
+      document.getElementById('cfgPesanMasukTepat').value = c.pesanMasukTepat || ""; document.getElementById('cfgPesanMasukTelat').value = c.pesanMasukTelat || "";
+      document.getElementById('cfgPesanPulangSesuai').value = c.pesanPulangSesuai || ""; document.getElementById('cfgPesanPulangCepat').value = c.pesanPulangCepat || "";
+      document.getElementById('cfgPesanSudahAbsenMasuk').value = c.pesanSudahAbsenMasuk || ""; document.getElementById('cfgPesanSudahAbsenPulang').value = c.pesanSudahAbsenPulang || "";
+    }
+
+    function toast(msg) { const t = document.getElementById('adminToast'); document.getElementById('adminToastText').textContent = msg; t.classList.remove('hidden'); setTimeout(() => t.classList.add('hidden'), 3200); }
+
+    async function muatData(sheetName = "") {
+      if (!getAdminPass()) return;
+      const data = await callAPI("getAdminDashboardData", { sheetName });
+      if (data.unauthorized) return kunciAdmin();
+      document.getElementById('loginScreen').classList.add("hidden");
+      applyAdminData(data);
+    }
+
+    window.onload = () => { document.getElementById('korTanggal').valueAsDate = new Date(); muatData(); };
+  </script>
+</body>
+</html>

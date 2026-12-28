@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>PRESIVO • MTs Muhammadiyah Batang</title>
+  <link rel="icon" type="image/png" href="https://drive.google.com/thumbnail?id=1cZ8rY5B5Mdh_XPT4ymBtOesPXXu15ZiW&sz=w128">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { font-family: 'Plus Jakarta Sans', sans-serif; -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100dvh; overflow: hidden; background: #05070C; color: #F8FAFC; }
+    .stage { width: 100%; max-width: 480px; height: 100dvh; margin: 0 auto; display: flex; flex-direction: column; position: relative; overflow: hidden; background: radial-gradient(circle at 80% 0%, rgba(212,175,55,0.14), transparent 42%), radial-gradient(circle at 15% 25%, rgba(16,185,129,0.12), transparent 45%), #070B12; }
+    .scroll-pane { flex: 1; overflow-y: auto; padding: 18px 18px 94px; }
+    .scroll-pane::-webkit-scrollbar { display: none; }
+    .luxury-card { background: rgba(15, 23, 42, 0.78); border: 1px solid rgba(255, 255, 255, 0.09); backdrop-filter: blur(14px); box-shadow: 0 20px 45px -20px rgba(0, 0, 0, 0.7); }
+    .gold-border { border-color: rgba(212, 175, 55, 0.32); }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <div class="scroll-pane space-y-4">
+      <header class="flex items-center justify-between pt-1">
+        <div class="flex items-center gap-3">
+          <img src="https://drive.google.com/thumbnail?id=1cZ8rY5B5Mdh_XPT4ymBtOesPXXu15ZiW&sz=w256" alt="Logo PRESIVO" class="w-11 h-11 rounded-2xl object-cover border border-amber-400/30 shadow-lg shadow-amber-500/20 bg-slate-900">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-extrabold tracking-[0.16em] text-sm text-white">PRESIVO</span>
+              <span id="bulanSheetTag" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-400/15 text-amber-300 border border-amber-400/25">Memuat</span>
+            </div>
+            <p class="text-[11px] text-slate-400">MTs Muhammadiyah Batang</p>
+          </div>
+        </div>
+        <button onclick="cekLokasiGPS()" class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold">
+          <span id="gpsDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span id="gpsText">GPS</span>
+        </button>
+      </header>
+
+      <section class="luxury-card gold-border rounded-3xl p-4 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div id="avatarBox" class="w-11 h-11 rounded-2xl bg-amber-400/15 border border-amber-400/30 text-amber-300 font-extrabold text-sm flex items-center justify-center shrink-0">AA</div>
+          <div class="min-w-0">
+            <p class="text-[10px] uppercase tracking-[0.14em] text-amber-300/80 font-bold">Pegawai Terpilih</p>
+            <p id="namaPegawaiAktif" class="text-sm font-extrabold text-white truncate">Memuat data...</p>
+            <p id="detailPegawaiAktif" class="text-[11px] text-slate-400 truncate">ID: -- • Shift: --</p>
+          </div>
+        </div>
+        <button onclick="bukaModal('modalGantiPegawai')" class="px-3.5 py-2 rounded-xl bg-amber-400 text-slate-950 font-extrabold text-xs shrink-0 active:scale-95 transition">Ganti</button>
+      </section>
+
+      <section class="luxury-card rounded-3xl p-5 text-center space-y-2.5">
+        <p id="labelTanggal" class="text-[11px] font-bold uppercase tracking-[0.16em] text-slate-400">--</p>
+        <div class="flex items-baseline justify-center gap-1.5">
+          <span id="labelJam" class="text-4xl font-extrabold tracking-tight text-white tabular-nums">00:00:00</span>
+          <span class="text-xs font-extrabold text-amber-300">WIB</span>
+        </div>
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/5 border border-white/10 text-[11px]">
+          <span class="text-slate-400">Jadwal:</span>
+          <span id="labelJadwal" class="font-extrabold text-amber-200">--</span>
+        </div>
+      </section>
+
+      <div id="bannerJamPulang" class="hidden rounded-2xl px-4 py-3 bg-emerald-500/15 border border-emerald-400/30 text-emerald-200 text-xs font-semibold flex items-center gap-2.5">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+        <span id="teksBannerJamPulang">Alhamdulillah, sudah jam selesai.</span>
+      </div>
+
+      <section class="luxury-card rounded-3xl p-4 space-y-3.5">
+        <div>
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Status Kehadiran</label>
+          <select id="selectStatus" onchange="syncBuktiRequirement()" class="w-full bg-slate-950/80 border border-white/10 text-slate-100 text-xs font-bold rounded-2xl px-4 py-3.5 focus:outline-none focus:border-amber-400">
+            <option value="Hadir Normal / Tepat Waktu">Hadir Normal / Tepat Waktu</option>
+            <option value="Tugas Luar / Rapat Dinas">Tugas Luar / Rapat Dinas (Wajib Bukti)</option>
+            <option value="Izin Keperluan Mendesak">Izin Keperluan Mendesak</option>
+            <option value="Sakit (Lampirkan Surat)">Sakit (Lampirkan Surat)</option>
+          </select>
+        </div>
+
+        <div>
+          <label id="labelBuktiHeader" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Bukti Surat / Foto (Opsional)</label>
+          <label for="inputBukti" id="boxBukti" class="flex items-center gap-3 w-full p-3.5 rounded-2xl border border-dashed border-white/15 bg-slate-950/60 cursor-pointer transition">
+            <div class="w-8 h-8 rounded-xl bg-amber-400/15 text-amber-300 flex items-center justify-center font-extrabold shrink-0">+</div>
+            <p id="labelFileBukti" class="text-xs font-semibold text-slate-300 truncate">Pilih foto atau dokumen bukti</p>
+          </label>
+          <input type="file" id="inputBukti" accept="image/*,.pdf" class="hidden" onchange="onFileChange(this)">
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 pt-1">
+          <button id="btnMasuk" onclick="prosesPresensi('MASUK')" class="py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 font-extrabold text-xs shadow-lg shadow-emerald-500/20 active:scale-[0.98] transition">Absen Masuk</button>
+          <button id="btnPulang" onclick="prosesPresensi('PULANG')" class="py-3.5 rounded-2xl bg-gradient-to-r from-amber-300 to-amber-500 text-slate-950 font-extrabold text-xs shadow-lg shadow-amber-500/20 active:scale-[0.98] transition">Absen Pulang</button>
+        </div>
+
+        <div id="alertBox" class="hidden rounded-2xl p-3.5 text-xs font-semibold border leading-relaxed"></div>
+      </section>
+
+      <section class="grid grid-cols-2 gap-2.5">
+        <button onclick="mintaKodeUnik('RIWAYAT')" class="luxury-card rounded-2xl p-3.5 text-left active:scale-[0.99] transition">
+          <p class="text-xs font-extrabold text-white">Riwayat Saya</p>
+          <p class="text-[10px] text-slate-400 mt-0.5">Kode Unik</p>
+        </button>
+        <button onclick="mintaKodeUnik('REKAP')" class="luxury-card rounded-2xl p-3.5 text-left active:scale-[0.99] transition">
+          <p class="text-xs font-extrabold text-white">Rekap 1 Bulan</p>
+          <p class="text-[10px] text-slate-400 mt-0.5">Kode Unik</p>
+        </button>
+        <button onclick="bukaModal('modalPanduan')" class="luxury-card rounded-2xl p-3.5 text-left active:scale-[0.99] transition">
+          <p class="text-xs font-extrabold text-white">Panduan &amp; Poin</p>
+          <p class="text-[10px] text-slate-400 mt-0.5">Aturan kehadiran</p>
+        </button>
+        <a id="linkWA" href="https://wa.me/6285882416089" target="_blank" class="rounded-2xl p-3.5 bg-emerald-500/15 border border-emerald-400/30 text-left active:scale-[0.99] transition">
+          <p class="text-xs font-extrabold text-emerald-300">Bantuan WA</p>
+          <p class="text-[10px] text-emerald-200/70 mt-0.5">Hubungi layanan</p>
+        </a>
+      </section>
+    </div>
+
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-slate-950/90 backdrop-blur-xl border-t border-white/10 px-6 py-3 flex items-center justify-around z-30">
+      <button onclick="tutupSemuaModal()" class="text-xs font-extrabold text-amber-300">Presensi</button>
+      <button onclick="mintaKodeUnik('RIWAYAT')" class="text-xs font-semibold text-slate-400">Riwayat</button>
+      <button onclick="mintaKodeUnik('REKAP')" class="text-xs font-semibold text-slate-400">Rekap</button>
+    </nav>
+
+    <div id="backdrop" onclick="tutupSemuaModal()" class="fixed inset-0 bg-black/75 z-40 hidden"></div>
+
+    <div id="modalGantiPegawai" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-slate-900 border-t border-white/15 rounded-t-3xl p-5 z-50 hidden">
+      <h3 class="text-sm font-extrabold text-white mb-2.5">Pilih Pegawai</h3>
+      <input type="text" id="cariPegawai" onkeyup="saringPegawai()" placeholder="Cari nama atau ID..." class="w-full px-4 py-3 rounded-2xl bg-slate-950 border border-white/10 text-xs font-bold text-white mb-3 focus:outline-none">
+      <div id="daftarPegawai" class="max-h-60 overflow-y-auto space-y-2"></div>
+    </div>
+
+    <div id="modalKodeUnik" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-slate-900 border-t border-white/15 rounded-t-3xl p-5 z-50 hidden">
+      <h3 class="text-sm font-extrabold text-white">Verifikasi Kode Unik</h3>
+      <p id="kodeUnikDesc" class="text-xs text-slate-400 mt-0.5 mb-3">--</p>
+      <input type="password" inputmode="numeric" id="inputKodeUnik" placeholder="Kode Unik" class="w-full px-4 py-3 rounded-2xl bg-slate-950 border border-white/10 text-sm font-extrabold text-white text-center tracking-widest mb-3">
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="tutupSemuaModal()" class="py-3 rounded-2xl bg-white/10 text-slate-200 text-xs font-bold">Batal</button>
+        <button id="btnVerifikasiKode" onclick="submitVerifikasiKode()" class="py-3 rounded-2xl bg-amber-400 text-slate-950 text-xs font-extrabold">Buka Data</button>
+      </div>
+    </div>
+
+    <div id="modalHasilRiwayat" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-slate-900 border-t border-white/15 rounded-t-3xl p-5 z-50 hidden">
+      <div class="flex justify-between items-center mb-3"><h3 class="text-sm font-extrabold text-white">Riwayat Absen</h3><button onclick="tutupSemuaModal()" class="text-xs font-bold text-slate-400">Tutup</button></div>
+      <div id="isiRiwayat" class="max-h-72 overflow-y-auto space-y-2"></div>
+    </div>
+
+    <div id="modalHasilRekap" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-slate-900 border-t border-white/15 rounded-t-3xl p-5 z-50 hidden">
+      <div class="flex justify-between items-center mb-3"><h3 class="text-sm font-extrabold text-white">Rekap 1 Bulan</h3><button onclick="tutupSemuaModal()" class="text-xs font-bold text-slate-400">Tutup</button></div>
+      <div id="isiRekap"></div>
+    </div>
+
+    <div id="modalPanduan" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-slate-900 border-t border-white/15 rounded-t-3xl p-5 z-50 hidden">
+      <h3 class="text-sm font-extrabold text-white mb-2">Panduan &amp; Aturan Poin</h3>
+      <div id="isiTeksBantuan" class="text-xs text-slate-300 whitespace-pre-line bg-slate-950/80 p-4 rounded-2xl border border-white/10 leading-relaxed">Memuat...</div>
+      <button onclick="tutupSemuaModal()" class="w-full mt-4 py-3 rounded-2xl bg-amber-400 text-slate-950 text-xs font-extrabold">Tutup</button>
+    </div>
+  </div>
+
+  <script>
+    const GAS_API_URL = "AKfycbzeLwpVlgaMmFw7amH8Kimb8wlZoC0FjadipFXV9GH3XrYGxE_jRsC_WIalWUITlmWKLg";
+    let dataPegawai = [], pegawaiAktif = null, configApp = {}, jarakMeter = null, lokasiValid = false, namaFileBukti = "-", tujuanKodeUnik = "REKAP", isSubmitting = false;
+
+    async function callAPI(action, payload = {}) {
+      const res = await fetch(GAS_API_URL, { method: "POST", redirect: "follow", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action, payload }) });
+      return res.json();
+    }
+
+    function showAlert(msg, type = "info") {
+      const box = document.getElementById("alertBox");
+      const styles = {
+        ok: "bg-emerald-500/15 text-emerald-200 border-emerald-400/30",
+        warn: "bg-rose-500/15 text-rose-200 border-rose-400/30",
+        info: "bg-amber-400/15 text-amber-200 border-amber-400/30"
+      };
+      box.className = `rounded-2xl p-3.5 text-xs font-semibold border leading-relaxed ${styles[type] || styles.info}`;
+      box.textContent = msg;
+      box.classList.remove("hidden");
+    }
+
+    function syncBuktiRequirement() {
+      const wajib = document.getElementById("selectStatus").value.toLowerCase().includes("tugas luar");
+      document.getElementById("labelBuktiHeader").textContent = wajib ? "Bukti Surat / Foto (WAJIB)" : "Bukti Surat / Foto (Opsional)";
+      document.getElementById("boxBukti").className = wajib
+        ? "flex items-center gap-3 w-full p-3.5 rounded-2xl border border-dashed border-rose-400/70 bg-rose-500/10 cursor-pointer transition"
+        : "flex items-center gap-3 w-full p-3.5 rounded-2xl border border-dashed border-white/15 bg-slate-950/60 cursor-pointer transition";
+    }
+
+    function updateJam() {
+      const now = new Date();
+      const hari = ['MINGGU','SENIN','SELASA','RABU','KAMIS','JUMAT','SABTU'];
+      const bulan = ['JANUARI','FEBRUARI','MARET','APRIL','MEI','JUNI','JULI','AGUSTUS','SEPTEMBER','OKTOBER','NOVEMBER','DESEMBER'];
+      const d = now.getDay();
+      const jamSekarang = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+      document.getElementById('labelTanggal').textContent = `${hari[d]}, ${now.getDate()} ${bulan[now.getMonth()]} ${now.getFullYear()}`;
+      document.getElementById('labelJam').textContent = `${jamSekarang}:${String(now.getSeconds()).padStart(2,'0')}`;
+
+      const c = configApp;
+      const inSenKam = c.jamMasukSeninKamis || c.jamMasukBatas || '06:40';
+      const inJum = c.jamMasukJumat || c.jamMasukBatas || '06:40';
+      const inSab = c.jamMasukSabtu || c.jamMasukBatas || '06:40';
+
+      let sudahJamPulang = false;
+      let pesanPulangInfo = "";
+
+      if (pegawaiAktif && pegawaiAktif.shift.toLowerCase() === 'satpam') {
+        const outStart = c.satpamPulangMulai || '06:00';
+        const outEnd = c.satpamPulangBatas || '08:00';
+        document.getElementById('labelJadwal').textContent = `Masuk ${c.satpamMasukMulai || '18:00'}-${c.satpamMasukBatas || '20:00'} • Pulang ${outStart}-${outEnd}`;
+        sudahJamPulang = jamSekarang >= outStart && jamSekarang <= outEnd;
+        pesanPulangInfo = `Alhamdulillah, sudah masuk jam serah terima / pulang shift (${outStart}–${outEnd} WIB).`;
+      } else if (d === 5) {
+        const batasPulang = c.jamPulangJumat || '11:30';
+        document.getElementById('labelJadwal').textContent = `${inJum} - ${batasPulang} WIB (Jum)`;
+        sudahJamPulang = jamSekarang >= batasPulang;
+        pesanPulangInfo = `Alhamdulillah, sudah jam selesai (${batasPulang} WIB). Hati-hati di jalan, semoga lelahnya jadi berkah.`;
+      } else if (d === 6) {
+        const batasPulang = c.jamPulangSabtu || '15:00';
+        document.getElementById('labelJadwal').textContent = `${inSab} - ${batasPulang} WIB (Sab)`;
+        sudahJamPulang = jamSekarang >= batasPulang;
+        pesanPulangInfo = `Alhamdulillah, sudah jam selesai (${batasPulang} WIB). Hati-hati di jalan, semoga lelahnya jadi berkah.`;
+      } else if (d !== 0) {
+        const batasPulang = c.jamPulangSeninKamis || '16:00';
+        document.getElementById('labelJadwal').textContent = `${inSenKam} - ${batasPulang} WIB (Sen-Kam)`;
+        sudahJamPulang = jamSekarang >= batasPulang;
+        pesanPulangInfo = `Alhamdulillah, sudah jam selesai (${batasPulang} WIB). Hati-hati di jalan, semoga lelahnya jadi berkah.`;
+      } else {
+        document.getElementById('labelJadwal').textContent = "Hari Libur";
+      }
+
+      const bannerPulang = document.getElementById('bannerJamPulang');
+      const teksBanner = document.getElementById('teksBannerJamPulang');
+      if (bannerPulang && teksBanner) {
+        teksBanner.textContent = pesanPulangInfo;
+        bannerPulang.classList.toggle('hidden', !sudahJamPulang);
+      }
+    }
+    setInterval(updateJam, 1000);
+
+    function hitungJarak(lat1, lon1, lat2, lon2) {
+      const R = 6371e3, p1 = lat1*Math.PI/180, p2 = lat2*Math.PI/180, dp = (lat2-lat1)*Math.PI/180, dl = (lon2-lon1)*Math.PI/180;
+      const a = Math.sin(dp/2)**2 + Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)**2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function cekLokasiGPS() {
+      const dot = document.getElementById('gpsDot'), txt = document.getElementById('gpsText');
+      if (!navigator.geolocation) { txt.textContent = "GPS Off"; return; }
+      navigator.geolocation.getCurrentPosition(pos => {
+        jarakMeter = Math.round(hitungJarak(pos.coords.latitude, pos.coords.longitude, Number(configApp.latSekolah || -6.914744), Number(configApp.lngSekolah || 109.728912)));
+        lokasiValid = jarakMeter <= Number(configApp.radiusMeter || 150);
+        dot.className = `w-2 h-2 rounded-full ${lokasiValid ? 'bg-emerald-400' : 'bg-rose-400'}`;
+        txt.textContent = lokasiValid ? `${jarakMeter}m` : `Luar ${jarakMeter}m`;
+      }, () => { dot.className = "w-2 h-2 rounded-full bg-rose-400"; txt.textContent = "Off"; }, { enableHighAccuracy: true });
+    }
+
+    function onFileChange(input) {
+      if (input.files && input.files[0]) {
+        namaFileBukti = input.files[0].name;
+        document.getElementById('labelFileBukti').textContent = namaFileBukti;
+      }
+    }
+
+    function pilihPegawai(id) {
+      const found = dataPegawai.find(p => p.id === id);
+      if (!found) return;
+      pegawaiAktif = found;
+      localStorage.setItem('presivo_pegawai_id', found.id);
+      document.getElementById('namaPegawaiAktif').textContent = found.nama;
+      document.getElementById('detailPegawaiAktif').textContent = `ID: ${found.id} • Shift: ${found.shift}`;
+      document.getElementById('avatarBox').textContent = found.nama.split(' ').slice(0,2).map(w=>w[0]).join('').toUpperCase();
+      updateJam(); tutupSemuaModal();
+    }
+
+    function renderDaftarPegawai(list) {
+      document.getElementById('daftarPegawai').innerHTML = list.map(p => `
+        <button onclick="pilihPegawai('${p.id}')" class="w-full flex items-center justify-between p-3 rounded-2xl bg-slate-950/70 border border-white/10 text-left">
+          <div><p class="text-xs font-extrabold text-white">${p.nama}</p><p class="text-[10px] text-slate-400">${p.id} • ${p.shift}</p></div>
+          <span class="text-[10px] font-bold text-amber-300 bg-amber-400/15 px-2.5 py-1 rounded-lg">Pilih</span>
+        </button>`).join('');
+    }
+
+    function saringPegawai() {
+      const q = document.getElementById('cariPegawai').value.toLowerCase();
+      renderDaftarPegawai(dataPegawai.filter(p => p.nama.toLowerCase().includes(q) || p.id.toLowerCase().includes(q)));
+    }
+
+    async function prosesPresensi(jenis) {
+      if (isSubmitting || !pegawaiAktif) return;
+      const ket = document.getElementById('selectStatus').value;
+      const isTugasLuar = ket.toLowerCase().includes("tugas luar");
+      const isKhusus = ket !== "Hadir Normal / Tepat Waktu";
+
+      if (isTugasLuar && (!namaFileBukti || namaFileBukti === "-")) {
+        return showAlert("Peringatan: Tugas Luar Kota wajib upload bukti foto atau surat.", "warn");
+      }
+      if (!isKhusus && jarakMeter !== null && !lokasiValid) {
+        return showAlert(`Peringatan: Jarak Anda ${jarakMeter} m (maks ${configApp.radiusMeter || 150} m).`, "warn");
+      }
+
+      isSubmitting = true;
+      showAlert("Memproses presensi...", "info");
+      const res = await callAPI("submitAbsensi", {
+        kode: pegawaiAktif.id,
+        jenis: jenis,
+        jarak: jarakMeter || 0,
+        keterangan: ket,
+        fileName: namaFileBukti
+      });
+      isSubmitting = false;
+
+      showAlert(res.message, res.success ? "ok" : "warn");
+      if (res.success) {
+        namaFileBukti = "-";
+        document.getElementById('inputBukti').value = "";
+        document.getElementById('labelFileBukti').textContent = "Pilih foto atau dokumen bukti";
+      }
+    }
+
+    function mintaKodeUnik(tujuan) {
+      if (!pegawaiAktif) return;
+      tujuanKodeUnik = tujuan;
+      document.getElementById('inputKodeUnik').value = "";
+      document.getElementById('kodeUnikDesc').textContent = `Kode Unik untuk ${pegawaiAktif.nama} (${pegawaiAktif.id}).`;
+      bukaModal('modalKodeUnik');
+    }
+
+    async function submitVerifikasiKode() {
+      const kodeUnik = document.getElementById('inputKodeUnik').value.trim();
+      if (!kodeUnik) return showAlert("Masukkan Kode Unik terlebih dahulu.", "warn");
+      const res = await callAPI(tujuanKodeUnik === 'RIWAYAT' ? "verifyKodeAndGetRiwayat" : "verifyKodeAndGetRekap", { idPegawai: pegawaiAktif.id, kodeUnik });
+      if (!res.authorized) { tutupSemuaModal(); return showAlert(res.message, "warn"); }
+      if (tujuanKodeUnik === 'RIWAYAT') {
+        document.getElementById('isiRiwayat').innerHTML = res.logs.length ? res.logs.map(l => `<div class="p-3 rounded-2xl bg-slate-950/70 border border-white/10 flex justify-between"><div><p class="text-xs font-extrabold text-white">${l.tanggal}</p><p class="text-[11px] text-slate-400">Masuk: ${l.masuk} • Pulang: ${l.pulang}</p></div><span class="text-xs font-extrabold text-amber-300">Poin ${l.poin}</span></div>`).join('') : `<p class="text-xs text-slate-400 text-center py-6">Belum ada data.</p>`;
+        bukaModal('modalHasilRiwayat');
+      } else {
+        document.getElementById('isiRekap').innerHTML = `<div class="grid grid-cols-2 gap-2.5"><div class="p-3.5 rounded-2xl bg-emerald-500/15 border border-emerald-400/25"><p class="text-[11px] text-emerald-300">Sesuai (1)</p><p class="text-xl font-extrabold text-white">${res.rekap.tepatWaktu}</p></div><div class="p-3.5 rounded-2xl bg-amber-400/15 border border-amber-400/25"><p class="text-[11px] text-amber-300">Sebagian (0.5)</p><p class="text-xl font-extrabold text-white">${res.rekap.tidakSesuai}</p></div><div class="p-3.5 rounded-2xl bg-white/5 border border-white/10"><p class="text-[11px] text-slate-300">Total Poin</p><p class="text-xl font-extrabold text-white">${res.rekap.totalPoin}</p></div><div class="p-3.5 rounded-2xl bg-amber-400 text-slate-950"><p class="text-[11px] font-bold">Persentase</p><p class="text-xl font-extrabold">${res.rekap.persentase}</p></div></div>`;
+        bukaModal('modalHasilRekap');
+      }
+    }
+
+    function bukaModal(id) { tutupSemuaModal(); document.getElementById('backdrop').classList.remove('hidden'); document.getElementById(id).classList.remove('hidden'); }
+    function tutupSemuaModal() { document.getElementById('backdrop').classList.add('hidden'); ['modalGantiPegawai','modalKodeUnik','modalHasilRiwayat','modalHasilRekap','modalPanduan'].forEach(i=>document.getElementById(i).classList.add('hidden')); }
+
+    window.onload = async () => {
+      updateJam(); syncBuktiRequirement();
+      try {
+        const data = await callAPI("getInitialAppData");
+        configApp = data.config || {};
+        dataPegawai = data.pegawai || [];
+        document.getElementById('bulanSheetTag').textContent = data.activeSheetName || "Aktif";
+        if (configApp.noWhatsApp) document.getElementById('linkWA').href = `https://wa.me/${configApp.noWhatsApp}`;
+        if (configApp.teksBantuan) document.getElementById('isiTeksBantuan').textContent = configApp.teksBantuan;
+        renderDaftarPegawai(dataPegawai);
+        const saved = localStorage.getItem('presivo_pegawai_id');
+        const awal = dataPegawai.find(p => p.id === saved) || dataPegawai[0];
+        if (awal) pilihPegawai(awal.id);
+        updateJam(); cekLokasiGPS();
+      } catch (e) {
+        showAlert("Gagal terhubung ke Spreadsheet. Periksa GAS_API_URL.", "warn");
+      }
+    };
+  </script>
+</body>
+</html>
